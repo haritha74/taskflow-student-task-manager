@@ -78,7 +78,9 @@ Verified against MongoDB Atlas: task creation (201), get one (200), list and per
 
 ## Screenshots
 
-Add screenshots after running the app, for example `![Dashboard](docs/dashboard.png)`. No screenshots have been captured yet.
+![TaskFlow dashboard](docs/taskflow-dashboard.png)
+
+The screenshot shows the running local dashboard with its empty state. The frontend can also be started locally using the instructions above.
 
 ## Code0 AI development experience
 
