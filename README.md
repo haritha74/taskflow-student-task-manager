@@ -82,7 +82,7 @@ Add screenshots after running the app, for example `![Dashboard](docs/dashboard.
 
 ## Code0 AI development experience
 
-The Code0 VS Code extension is installed and signed in. A read-only API review prompt was submitted, but CodeZero could not complete it because its configured GitHub Copilot CLI provider is not authenticated (`copilot login` is required). The Codex CLI provider was also detected, but CodeZero could not start it because its Windows sandbox helper failed to launch. No Code0-assisted development activity has been completed, so there are no AI-generated changes to claim or verify yet. To finish this assessment requirement, authenticate the Copilot CLI, then use Code0 for 3–5 real development tasks and record each prompt, suggestion, independent check, and outcome here.
+The Code0 VS Code extension is installed and signed in, and `copilot login` completed successfully. A read-only API review prompt was submitted, but CodeZero could not complete it: it reports that the Copilot CLI is unavailable, while its Codex provider failed to start because Windows sandbox provisioning is unavailable. No Code0-assisted development activity has been completed, so there are no AI-generated changes to claim or verify. This assessment requirement remains incomplete until CodeZero can run and its 3–5 real development activities, prompts, independent checks, and outcomes are recorded here.
 
 ## Running the app in VS Code
 
