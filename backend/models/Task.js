@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 const taskSchema = new mongoose.Schema({
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   title: { type: String, required: [true, 'Title is required'], trim: true, minlength: 2, maxlength: 120 },
   description: { type: String, trim: true, maxlength: 2000, default: '' },
   category: { type: String, enum: ['Assignment', 'Exam', 'Project', 'Personal'], default: 'Assignment' },

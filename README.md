@@ -24,10 +24,13 @@ A small counterbalanced study in two university psychology classes (33 students)
 - Search by title, filter by status, priority, and category, and sort by due date or newest
 - Mongoose validation and centralized API error handling
 - Responsive layout and clear loading, empty, and error states
+- Email and password registration and sign-in, with per-account task privacy
+- Protected task API and signed, `HttpOnly` session cookies
+- Sign-in request rate limiting, password hashing, and security headers
 
 ## Stack and architecture
 
-React + React Router render the interface. A separate Axios service calls the Express REST API. Express controllers use a Mongoose Task model, which persists records in MongoDB. The API does not use browser storage as its database.
+React renders the interface and uses Axios to call the Express REST API. Express authenticates users, scopes task queries to the signed-in account, and persists users and tasks with Mongoose in MongoDB. Sessions use signed `HttpOnly` cookies; browser JavaScript cannot read the session token.
 
 ```text
 TaskFlow/
@@ -42,7 +45,7 @@ Install Node.js and npm, and have MongoDB running locally or create a MongoDB At
 
 ## Setup
 
-1. In `backend/`, copy `.env.example` to `.env` and set `MONGODB_URI` to your local database or Atlas connection string. Optionally set `PORT` and `CLIENT_URL`.
+1. In `backend/`, copy `.env.example` to `.env`. Set `MONGODB_URI` to your local database or Atlas connection string. Replace `JWT_SECRET` with a random secret of at least 32 characters. On PowerShell, generate one with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Keep `.env` private and out of Git.
 2. Install and start the API:
 
    ```bash
@@ -59,13 +62,15 @@ Install Node.js and npm, and have MongoDB running locally or create a MongoDB At
    npm run dev
    ```
 
-4. Open the Vite URL (normally `http://localhost:5173`). The API listens on port 5000 by default. To change the API URL, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL`.
+4. Open the Vite URL (normally `http://localhost:5173`) and create an account. The API listens on port 5000 by default; Vite proxies `/api` to it. To change the API URL, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL`.
 
 The API exits with an explanatory message when MongoDB cannot be reached. `GET /api/health` is a basic server health endpoint.
 
 ## API
 
-All routes are under `/api/tasks` and use JSON.
+Authentication routes are under `/api/auth`: `POST /register`, `POST /login`, `GET /me`, and `POST /logout`. Task routes are under `/api/tasks`, require a signed-in session, and only return or change tasks owned by that account.
+
+All task routes use JSON.
 
 | Method | Path | Purpose | Success |
 | --- | --- | --- | --- |
@@ -84,13 +89,19 @@ Task fields: `title` (required, 2–120 characters), `description` (up to 2000 c
 
 ## Verification
 
-Verified against MongoDB Atlas: task creation (201), get one (200), list and persistence visibility (200), update (200), status update (200), invalid input (400), and cleanup delete (204). For the start-by checkpoint, valid create returned 201, a checkpoint after the due date returned 400 on create and update, and clearing the optional field returned 200. Temporary test records were removed. `npm run build` in `frontend/` completed successfully. These checks ran locally against the configured Atlas cluster; repeat them after changing credentials or network access.
+Verified against MongoDB Atlas: task creation (201), get one (200), list and persistence visibility (200), update (200), status update (200), invalid input (400), and cleanup delete (204). For the start-by checkpoint, valid create returned 201, a checkpoint after the due date returned 400 on create and update, and clearing the optional field returned 200. Authentication checks verified registration, login, wrong-password rejection, cookie attributes, logout, unauthenticated API rejection, and that a second account cannot access the first account's task. Temporary test users and tasks were removed. The frontend production build completed successfully. The project does not yet include a repeatable automated test suite.
 
 ## Screenshots
 
 ![TaskFlow dashboard](docs/taskflow-dashboard.png)
 
-The screenshot shows the running local dashboard, including the new checkpoints panel in its empty state. The frontend can also be started locally using the instructions above.
+The screenshot shows the local dashboard and checkpoints panel. Start the app using the instructions above; the app opens at the sign-in screen until you register or log in.
+
+## Deploy on Render
+
+The included `render.yaml` describes one Render web service that builds the React app and serves it from Express. Push the repository to GitHub, then create a new Blueprint in Render using this repository. Render will ask for `MONGODB_URI`; enter a fresh MongoDB Atlas connection string in Render's secret field, and let Render generate `JWT_SECRET`. In Atlas Network Access, allow the outbound IP ranges for the Render service's region. Do not use `0.0.0.0/0` for a production database. Visit the Render service URL after deployment; `/api/health` is its health check.
+
+If the Atlas database password has ever been exposed, rotate it in Atlas before deployment and update the connection string in Render. Do not commit `.env` or paste database credentials into chat or source code. The free Render service can sleep when idle and take time to respond on its first request.
 
 ## Code0 AI development experience
 
@@ -100,12 +111,11 @@ The Code0 VS Code extension is installed and signed in, and `copilot login` comp
 
 Open two terminals at the project root. In Terminal 1, run `cd backend`, press Enter, then run `npm run dev`. In Terminal 2, run `cd frontend`, press Enter, then run `npm run dev`. Open the Local URL printed by Vite (this workspace currently uses port 5175). Run only one backend process at a time. If the terminal says `EADDRINUSE` for port 5000, the API is already running; use that API or stop the other process before starting another. The API health check is `http://localhost:5000/api/health`.
 
-## Known limitations and next steps
+## Known limitations
 
-- No sign-in or per-student task ownership; tasks are shared by the database.
-- No automated test suite or deployment configuration is included.
-- Add API integration tests, authentication, and deploy the API and frontend after configuring a hosted MongoDB database.
-- Capture current screenshots and complete the Code0 activity log based on your real sessions.
+- There is no email verification or self-service password reset yet.
+- There is no repeatable automated test suite; the verification above was performed manually.
+- The Code0 assessment activity log below is incomplete: an initial review prompt was attempted, but the extension could not run because its configured providers were unavailable. Record only activities actually completed with Code0 before submitting the assessment.
 
 
 
