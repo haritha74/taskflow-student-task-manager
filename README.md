@@ -82,7 +82,7 @@ Add screenshots after running the app, for example `![Dashboard](docs/dashboard.
 
 ## Code0 AI development experience
 
-The Code0 VS Code extension is installed. It currently shows “Sign in with Frigga”; no Code0-assisted development activities have been completed or recorded yet. After signing in, use Code0 for 3–5 real development tasks and record each prompt, its suggestion, your independent checks, improvements, and outcome here. Do not claim activities that did not happen.
+The Code0 VS Code extension is installed and signed in. A read-only API review prompt was submitted, but CodeZero could not complete it because its configured GitHub Copilot CLI provider is not authenticated (`copilot login` is required). The Codex CLI provider was also detected, but CodeZero could not start it because its Windows sandbox helper failed to launch. No Code0-assisted development activity has been completed, so there are no AI-generated changes to claim or verify yet. To finish this assessment requirement, authenticate the Copilot CLI, then use Code0 for 3–5 real development tasks and record each prompt, suggestion, independent check, and outcome here.
 
 ## Running the app in VS Code
 
