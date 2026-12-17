@@ -6,6 +6,7 @@ const taskSchema = new mongoose.Schema({
   category: { type: String, enum: ['Assignment', 'Exam', 'Project', 'Personal'], default: 'Assignment' },
   priority: { type: String, enum: ['Low', 'Medium', 'High'], default: 'Medium' },
   status: { type: String, enum: ['Pending', 'In Progress', 'Completed'], default: 'Pending' },
+  startBy: { type: Date, default: null },
   dueDate: { type: Date, required: [true, 'Due date is required'] }
 }, { timestamps: true, versionKey: false });
 

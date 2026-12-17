@@ -2,13 +2,23 @@
 
 TaskFlow is a student task and assignment planner built with React, Express, Node.js, and MongoDB. Students can track academic tasks, deadlines, status, categories, and priority from a responsive dashboard.
 
+Public source repository: [github.com/haritha74/taskflow-student-task-manager](https://github.com/haritha74/taskflow-student-task-manager).
+
 ## Problem statement
 
 Students often keep assignments, exams, projects, and personal tasks in separate places. TaskFlow provides one place to add work, see deadlines, and track progress.
 
+## Research-informed design
+
+A small counterbalanced study in two university psychology classes (33 students) found fewer delays and missed deadlines when students worked against earlier assignment milestones. TaskFlow adapts that idea as an optional, student-chosen **Start by** date before the final due date; it does not use penalties or claim that a reminder alone prevents procrastination. The study's intervention was different from this feature, so this is a design hypothesis to evaluate with students, not a guaranteed outcome. A separate experiment with 177 undergraduates found that SMART-goal and implementation-intention exercises did not significantly reduce procrastination over three weeks, which is another reason to treat the checkpoint as a planning aid rather than a proven academic intervention.
+
+- Johnson et al., [Use of an explicit rule decreases procrastination in university students](https://pubmed.ncbi.nlm.nih.gov/26814154/), *Journal of Applied Behavior Analysis* (2016).
+- Gustavson & Miyake, [Academic procrastination and goal accomplishment](https://pubmed.ncbi.nlm.nih.gov/28943742/), *Learning and Individual Differences* (2017).
+
 ## Features
 
 - Dashboard counts for total, completed, pending, and in-progress tasks
+- Optional start-by checkpoints alongside final due dates, surfaced in the dashboard
 - Upcoming deadlines and recent tasks
 - Create, view, edit, delete, and complete tasks
 - Search by title, filter by status, priority, and category, and sort by due date or newest
@@ -66,21 +76,21 @@ All routes are under `/api/tasks` and use JSON.
 | PATCH | `/api/tasks/:id/status` | Set status | 200 |
 | DELETE | `/api/tasks/:id` | Delete task | 204 |
 
-Task fields: `title` (required, 2–120 characters), `description` (up to 2000 characters), `category` (`Assignment`, `Exam`, `Project`, `Personal`), `priority` (`Low`, `Medium`, `High`), `status` (`Pending`, `In Progress`, `Completed`), and `dueDate` (required date). Invalid fields return 400; missing records return 404. Example create body:
+Task fields: `title` (required, 2–120 characters), `description` (up to 2000 characters), `category` (`Assignment`, `Exam`, `Project`, `Personal`), `priority` (`Low`, `Medium`, `High`), `status` (`Pending`, `In Progress`, `Completed`), `startBy` (optional checkpoint date on or before the due date), and `dueDate` (required date). Invalid fields or a start-by date after the due date return 400; missing records return 404. Example create body:
 
 ```json
-{"title":"Read chapter 4","description":"Prepare notes","category":"Assignment","priority":"Medium","status":"Pending","dueDate":"2026-12-20"}
+{"title":"Read chapter 4","description":"Prepare notes","category":"Assignment","priority":"Medium","status":"Pending","startBy":"2026-12-18","dueDate":"2026-12-20"}
 ```
 
 ## Verification
 
-Verified against MongoDB Atlas: task creation (201), get one (200), list and persistence visibility (200), update (200), status update (200), invalid input (400), and cleanup delete (204). The temporary test task was removed. `npm run build` in `frontend/` completed successfully. These checks ran locally against the configured Atlas cluster; repeat them after changing credentials or network access.
+Verified against MongoDB Atlas: task creation (201), get one (200), list and persistence visibility (200), update (200), status update (200), invalid input (400), and cleanup delete (204). For the start-by checkpoint, valid create returned 201, a checkpoint after the due date returned 400 on create and update, and clearing the optional field returned 200. Temporary test records were removed. `npm run build` in `frontend/` completed successfully. These checks ran locally against the configured Atlas cluster; repeat them after changing credentials or network access.
 
 ## Screenshots
 
 ![TaskFlow dashboard](docs/taskflow-dashboard.png)
 
-The screenshot shows the running local dashboard with its empty state. The frontend can also be started locally using the instructions above.
+The screenshot shows the running local dashboard, including the new checkpoints panel in its empty state. The frontend can also be started locally using the instructions above.
 
 ## Code0 AI development experience
 

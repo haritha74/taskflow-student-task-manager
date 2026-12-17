@@ -1,8 +1,16 @@
 import mongoose from 'mongoose';
 import Task from '../models/Task.js';
 
-const fields = ['title', 'description', 'category', 'priority', 'status', 'dueDate'];
-function clean(body) { return Object.fromEntries(fields.filter((key) => body[key] !== undefined).map((key) => [key, body[key]])); }
+const fields = ['title', 'description', 'category', 'priority', 'status', 'startBy', 'dueDate'];
+function clean(body) {
+  return Object.fromEntries(fields.filter((key) => body[key] !== undefined).map((key) => [key, key === 'startBy' && body[key] === '' ? null : body[key]]));
+}
+function hasValidDateOrder(startBy, dueDate) {
+  if (!startBy || !dueDate) return true;
+  const start = new Date(startBy);
+  const due = new Date(dueDate);
+  return Number.isNaN(start.getTime()) || Number.isNaN(due.getTime()) || start <= due;
+}
 function validId(id) { return mongoose.isValidObjectId(id); }
 
 export async function listTasks(req, res, next) {
@@ -20,14 +28,24 @@ export async function getTask(req, res, next) {
   } catch (error) { next(error); }
 }
 export async function createTask(req, res, next) {
-  try { const task = await Task.create(clean(req.body)); res.status(201).json(task); }
+  try {
+    const data = clean(req.body);
+    if (!hasValidDateOrder(data.startBy, data.dueDate)) return res.status(400).json({ message: 'Start-by date must be on or before the due date.' });
+    const task = await Task.create(data);
+    res.status(201).json(task);
+  }
   catch (error) { next(error); }
 }
 export async function updateTask(req, res, next) {
   try {
     if (!validId(req.params.id)) return res.status(400).json({ message: 'Invalid task id.' });
-    const task = await Task.findByIdAndUpdate(req.params.id, clean(req.body), { new: true, runValidators: true });
-    if (!task) return res.status(404).json({ message: 'Task not found.' });
+    const current = await Task.findById(req.params.id);
+    if (!current) return res.status(404).json({ message: 'Task not found.' });
+    const data = clean(req.body);
+    const startBy = data.startBy === undefined ? current.startBy : data.startBy;
+    const dueDate = data.dueDate === undefined ? current.dueDate : data.dueDate;
+    if (!hasValidDateOrder(startBy, dueDate)) return res.status(400).json({ message: 'Start-by date must be on or before the due date.' });
+    const task = await Task.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
     res.json(task);
   } catch (error) { next(error); }
 }
