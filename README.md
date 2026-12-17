@@ -97,11 +97,13 @@ Verified against MongoDB Atlas: task creation (201), get one (200), list and per
 
 The screenshot shows the local dashboard and checkpoints panel. Start the app using the instructions above; the app opens at the sign-in screen until you register or log in.
 
-## Deploy on Render
+## Deploy free on Vercel
 
-The included `render.yaml` describes one Render web service that builds the React app and serves it from Express. Push the repository to GitHub, then create a new Blueprint in Render using this repository. Render will ask for `MONGODB_URI`; enter a fresh MongoDB Atlas connection string in Render's secret field, and let Render generate `JWT_SECRET`. In Atlas Network Access, allow the outbound IP ranges for the Render service's region. Do not use `0.0.0.0/0` for a production database. Visit the Render service URL after deployment; `/api/health` is its health check.
+Vercel Hobby is free for personal projects. The included `vercel.json` builds the React frontend as static files and routes `/api/*` requests to the Express function. Push the repository to GitHub, import it into Vercel, keep the repository root as the project root, and deploy. In Project Settings → Environment Variables, add `MONGODB_URI` and `JWT_SECRET` as Secret values for Production, then redeploy. Generate a JWT secret locally with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 
-If the Atlas database password has ever been exposed, rotate it in Atlas before deployment and update the connection string in Render. Do not commit `.env` or paste database credentials into chat or source code. The free Render service can sleep when idle and take time to respond on its first request.
+Atlas only permits source IP addresses on its access list. Vercel's free functions do not provide a fixed egress IP, so a strict Atlas allow-list cannot be configured for this deployment. A broad `0.0.0.0/0` rule would allow network attempts from any IP and weakens database protection; avoid it for real or sensitive data. For a safer production network rule, use a host/plan with fixed egress IPs and allow only those addresses. Rotate any Atlas password that has been exposed, and enter the fresh connection string directly into Vercel. Never commit `.env` or put database credentials in source code. See [Vercel Hobby plan](https://vercel.com/docs/plans/hobby), [Express on Vercel](https://vercel.com/docs/frameworks/backend/express), and [MongoDB Atlas network security guidance](https://www.mongodb.com/docs/atlas/architecture/current/network-security/).
+
+The Render Blueprint in `render.yaml` is also available for a host with fixed egress IPs, but Render required a payment method and a temporary $1 authorization in this account before allowing a Blueprint deployment.
 
 ## Code0 AI development experience
 
