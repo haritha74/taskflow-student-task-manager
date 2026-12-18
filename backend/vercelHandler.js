@@ -1,5 +1,6 @@
 import app from './app.js';
 import { connectDatabase } from './config/database.js';
+import { sendApiError } from './utils/apiResponse.js';
 
 function requestSearch(req) {
   try {
@@ -12,14 +13,14 @@ function requestSearch(req) {
 export function createVercelHandler(resolveRoute) {
   return async function taskFlowApi(req, res) {
     if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
-      return res.status(500).json({ message: 'JWT_SECRET is not configured.' });
+      return sendApiError(res, 500, 'SERVER_CONFIGURATION', 'The API is not configured correctly.');
     }
 
     try {
       await connectDatabase();
     } catch (error) {
       console.error(`Database connection failed: ${error.message}`);
-      return res.status(503).json({ message: 'Database is temporarily unavailable.' });
+      return sendApiError(res, 503, 'DATABASE_UNAVAILABLE', 'Database is temporarily unavailable.');
     }
 
     const route = typeof resolveRoute === 'function' ? resolveRoute(req) : resolveRoute;

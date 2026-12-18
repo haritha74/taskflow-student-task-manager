@@ -13,3 +13,9 @@ export const taskService = {
   remove: (id) => api.delete(`/tasks/${id}`),
   setStatus: async (id, status) => (await api.patch(`/tasks/${id}/status`, { status })).data
 };
+export const activityService = {
+  list: async () => (await api.get('/tasks/activities')).data
+};
+export function apiErrorMessage(error, fallback = 'Request failed. Please try again.') {
+  return error?.response?.data?.error?.message || error?.response?.data?.message || fallback;
+}

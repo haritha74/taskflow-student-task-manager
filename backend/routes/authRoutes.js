@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { currentUser, login, logout, register } from '../controllers/authController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
+import { sendApiError } from '../utils/apiResponse.js';
 
 const router = Router();
 const authLimit = rateLimit({
@@ -9,7 +10,7 @@ const authLimit = rateLimit({
   limit: 10,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  message: { message: 'Too many sign-in attempts. Wait a few minutes and try again.' }
+  handler: (req, res) => sendApiError(res, 429, 'RATE_LIMITED', 'Too many sign-in attempts. Wait a few minutes and try again.')
 });
 
 router.post('/register', authLimit, register);

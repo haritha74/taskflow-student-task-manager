@@ -1,8 +1,9 @@
 import jwt from 'jsonwebtoken';
+import { sendApiError } from '../utils/apiResponse.js';
 
 export function requireAuth(req, res, next) {
   const token = req.cookies?.taskflow_session;
-  if (!token) return res.status(401).json({ message: 'Please sign in to continue.' });
+  if (!token) return sendApiError(res, 401, 'AUTH_REQUIRED', 'Please sign in to continue.');
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET, { issuer: 'taskflow' });
@@ -10,7 +11,7 @@ export function requireAuth(req, res, next) {
     next();
   } catch {
     res.clearCookie('taskflow_session', cookieOptions());
-    return res.status(401).json({ message: 'Your session expired. Please sign in again.' });
+    return sendApiError(res, 401, 'SESSION_EXPIRED', 'Your session expired. Please sign in again.');
   }
 }
 

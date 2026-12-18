@@ -1,8 +1,10 @@
 import { Router } from 'express';
 import { createTask, deleteTask, getTask, listTasks, updateStatus, updateTask } from '../controllers/taskController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
+import { listActivities } from '../controllers/activityController.js';
 const router = Router();
 router.use(requireAuth);
+router.get('/activities', listActivities);
 router.route('/').get(listTasks).post(createTask);
 router.route('/:id').get(getTask).put(updateTask).delete(deleteTask);
 router.patch('/:id/status', updateStatus);

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, BookOpen, Check, LockKeyhole, Mail } from 'lucide-react';
+import { apiErrorMessage } from './services/tasks.js';
 
 export default function LoginPage({ onAuthenticate }) {
   const [mode, setMode] = useState('login');
@@ -17,7 +18,7 @@ export default function LoginPage({ onAuthenticate }) {
     try {
       await onAuthenticate(mode, { name, email, password });
     } catch (reason) {
-      setError(reason.response?.data?.message || 'We could not sign you in. Please try again.');
+      setError(apiErrorMessage(reason, 'We could not sign you in. Please try again.'));
     } finally {
       setBusy(false);
     }

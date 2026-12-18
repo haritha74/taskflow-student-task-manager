@@ -16,5 +16,8 @@
     "api/tasks/*/*.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/tasks", "destination": "/index.html" }
+  ]
 }
